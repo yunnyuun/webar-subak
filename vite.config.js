@@ -3,9 +3,16 @@ import { defineConfig } from 'vite'
 import { resolve } from 'node:path'
 
 export default defineConfig({
-  input: {
-    main: resolve(import.meta.dirname, 'index.html'),
-    detail: resolve(import.meta.dirname, 'detail.html')
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        detail: resolve(import.meta.dirname, 'detail.html'),
+        ar: resolve(import.meta.dirname, 'ar.html'),
+        camera: resolve(import.meta.dirname, 'camera.html'),
+        viewer: resolve(import.meta.dirname, 'viewer.html')
+      }
+    }
   },
 
   server: {
