@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#174b35" />
+  <title>AR Experience - Museum Subak</title>
+</head>
+
+<body>
+
+  <main class="ar-page">
+
+    <!-- AREA AR -->
+    <section class="ar-experience">
+
+      <!-- HEADER AR -->
+      <header class="ar-header">
+
+        <a href="/" class="back-button">
+          ← Kembali
+        </a>
+
+        <div class="ar-header-title">
+          <h2>MUSEUM SUBAK</h2>
+          <span>AR Experience</span>
+        </div>
+
+        <span class="ar-label">
+          Augmented Reality
+        </span>
+
+      </header>
+
+      <!-- KAMERA DAN OBJEK 3D -->
+      <section class="ar-view">
+
+        <video
+          id="camera-preview"
+          autoplay
+          playsinline
+          muted
+        ></video>
+
+        <div id="ar-container"></div>
+
+        <!-- PETUNJUK PERMUKAAN -->
+        <div class="surface-guide" id="surface-guide">
+          <div class="surface-reticle">
+            <span></span>
+          </div>
+
+          <p>
+            Arahkan kamera ke permukaan datar
+          </p>
+        </div>
+
+        <!-- STATUS AR -->
+        <div class="ar-status" id="status">
+          Menyiapkan kamera...
+        </div>
+
+        <!-- KONTROL AR -->
+        <div class="ar-controls">
+
+          <button type="button" id="start-ar">
+            Mulai AR
+          </button>
+
+          <button type="button" id="reset-ar">
+            ↻ Atur Ulang
+          </button>
+
+          <button type="button" id="remove-object">
+            Hapus Objek
+          </button>
+
+        </div>
+
+      </section>
+
+    </section>
+
+    <!-- PANEL VIRTUAL GUIDE -->
+    <section class="guide-panel">
+
+      <div class="guide-heading">
+
+        <div class="guide-avatar" id="guide-avatar">
+          <img
+            src="/images/avatar-guide.png"
+            alt="Avatar pemandu virtual Museum Subak"
+            onerror="this.style.display='none'"
+          />
+        </div>
+
+        <div>
+          <span class="guide-label">
+            VIRTUAL GUIDE
+          </span>
+
+          <h3>Pemandu Virtual Museum Subak</h3>
+
+          <p id="guide-description">
+            Halo! Mari mengenal koleksi alat pertanian
+            tradisional Bali.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- INFORMASI KOLEKSI -->
+      <div class="collection-information">
+
+        <h4>Informasi Koleksi</h4>
+
+        <div class="information-item">
+          <span>Nama koleksi</span>
+          <p id="collection-name">Memuat koleksi...</p>
+        </div>
+
+        <div class="information-item">
+          <span>Bahan</span>
+          <p id="collection-material">-</p>
+        </div>
+
+        <div class="information-item">
+          <span>Fungsi</span>
+          <p id="collection-function">-</p>
+        </div>
+
+        <div class="information-item">
+          <span>Cara penggunaan</span>
+          <p id="collection-usage">-</p>
+        </div>
+
+      </div>
+
+      <!-- PILIHAN BAHASA -->
+      <div class="language-control">
+
+        <label for="guide-language">
+          Bahasa Penjelasan
+        </label>
+
+        <select id="guide-language">
+          <option value="id-ID">Bahasa Indonesia</option>
+          <option value="en-US">English</option>
+        </select>
+
+      </div>
+
+      <!-- AUDIO GUIDE -->
+      <div class="audio-controls">
+
+        <button type="button" id="play-audio">
+          ▶ Dengarkan Penjelasan
+        </button>
+
+        <div class="audio-secondary">
+
+          <button type="button" id="pause-audio" disabled>
+            Ⅱ Jeda
+          </button>
+
+          <button type="button" id="resume-audio" disabled>
+            ▶ Lanjutkan
+          </button>
+
+          <button type="button" id="stop-audio" disabled>
+            ■ Berhenti
+          </button>
+
+        </div>
+
+        <p id="audio-status">
+          Audio belum diputar.
+        </p>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script type="module" src="/src/ar.js"></script>
+
+</body>
+</html>

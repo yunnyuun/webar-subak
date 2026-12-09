@@ -1,0 +1,398 @@
+
+/* ======================================
+   DETAIL KOLEKSI - GLOBAL
+====================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f7f6ed;
+  color: #26352a;
+}
+
+/* ======================================
+   HEADER
+====================================== */
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 7%;
+  background: #174b35;
+}
+
+.back-link {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.back-link:hover {
+  color: #f3ca54;
+}
+
+.detail-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.detail-brand img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.detail-brand h2 {
+  color: #ffffff;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.detail-brand span {
+  display: block;
+  margin-top: 4px;
+  color: #d2e0d4;
+  font-size: 9px;
+}
+
+/* ======================================
+   HALAMAN DETAIL
+====================================== */
+
+.detail-page {
+  width: 100%;
+  max-width: 1050px;
+  margin: auto;
+  padding: 45px 7% 65px;
+}
+
+.detail-heading {
+  margin-bottom: 25px;
+}
+
+.detail-heading .eyebrow {
+  color: #66805d;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.detail-category {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #e5ebdc;
+  color: #426345;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.detail-heading h1 {
+  margin: 13px 0 9px;
+  color: #26352a;
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.2;
+}
+
+.detail-heading > p:last-child {
+  max-width: 550px;
+  color: #718071;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ======================================
+   SUSUNAN DETAIL
+====================================== */
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 25px;
+}
+
+/* ======================================
+   PREVIEW 3D
+====================================== */
+
+.model-section {
+  min-width: 0;
+}
+
+.model-heading {
+  margin-bottom: 13px;
+}
+
+.model-heading h2 {
+  color: #26352a;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.model-heading p {
+  color: #718071;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+#model-viewer {
+  position: relative;
+  width: 100%;
+  height: 350px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e4eadc;
+}
+
+#model-viewer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#model-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  color: #426345;
+  text-align: center;
+  font-size: 12px;
+}
+
+#model-status {
+  margin-top: 10px;
+  color: #718071;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* ======================================
+   INFORMASI KOLEKSI
+====================================== */
+
+.information-section {
+  padding: 22px;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #ecece3;
+}
+
+.information-section > .eyebrow {
+  color: #66805d;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  margin-bottom: 14px;
+}
+
+.info-item {
+  padding: 13px 0;
+  border-bottom: 1px solid #eeeeea;
+}
+
+.info-item h3 {
+  color: #426345;
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.info-item p {
+  color: #647568;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ======================================
+   PILIHAN BAHASA
+====================================== */
+
+.language-section {
+  margin-top: 20px;
+}
+
+.language-section label {
+  display: block;
+  margin-bottom: 8px;
+  color: #426345;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.language-section select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #e0e5d9;
+  border-radius: 7px;
+  outline: none;
+  background: #ffffff;
+  color: #26352a;
+  font-size: 12px;
+}
+
+/* ======================================
+   AUDIO
+====================================== */
+
+.audio-button {
+  width: 100%;
+  margin-top: 13px;
+  padding: 12px;
+  border: none;
+  border-radius: 7px;
+  background: #e5ebdc;
+  color: #426345;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.audio-button:hover {
+  background: #d9e4d0;
+}
+
+#audio-status {
+  margin-top: 8px;
+  color: #718071;
+  font-size: 10px;
+}
+
+/* ======================================
+   TOMBOL AR
+====================================== */
+
+.ar-button {
+  width: 100%;
+  margin-top: 17px;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #174b35;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.ar-button:hover {
+  background: #246444;
+}
+
+/* ======================================
+   FOOTER
+====================================== */
+
+.detail-footer {
+  padding: 25px 15px;
+  text-align: center;
+  background: #123c2c;
+  color: #ffffff;
+  line-height: 1.8;
+}
+
+.detail-footer h3 {
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.detail-footer p {
+  color: #d2e0d4;
+  font-size: 11px;
+}
+
+/* ======================================
+   ERROR
+====================================== */
+
+.detail-error {
+  padding: 80px 20px;
+  text-align: center;
+}
+
+.detail-error h2 {
+  color: #26352a;
+  font-size: 22px;
+}
+
+.detail-error a {
+  display: inline-block;
+  margin-top: 18px;
+  color: #426345;
+  text-decoration: none;
+}
+
+/* ======================================
+   TABLET
+====================================== */
+
+@media (max-width: 800px) {
+
+  .detail-layout {
+    grid-template-columns: 1fr;
+  }
+
+  #model-viewer {
+    height: 330px;
+  }
+
+}
+
+/* ======================================
+   MOBILE
+====================================== */
+
+@media (max-width: 500px) {
+
+  .detail-header {
+    padding: 13px 5%;
+  }
+
+  .back-link {
+    font-size: 11px;
+  }
+
+  .detail-brand img {
+    width: 35px;
+    height: 35px;
+  }
+
+  .detail-brand h2 {
+    font-size: 10px;
+  }
+
+  .detail-brand span {
+    font-size: 8px;
+  }
+
+  .detail-page {
+    padding: 32px 5% 45px;
+  }
+
+  .detail-heading h1 {
+    font-size: 27px;
+  }
+
+  #model-viewer {
+    height: 270px;
+  }
+
+  .information-section {
+    padding: 18px;
+  }
+
+}

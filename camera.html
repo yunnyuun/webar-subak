@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uji Kamera - Museum Subak</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: Arial, sans-serif;
+      background: #f7f6f0;
+      color: #26352a;
+      text-align: center;
+    }
+
+    .camera-page {
+      max-width: 700px;
+      margin: auto;
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      min-height: 280px;
+      max-height: 500px;
+      background: #222;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #315b3c;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #status {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="camera-page">
+    <h1>Museum Subak</h1>
+    <p>Pengujian Kamera Belakang</p>
+
+    <video id="camera-preview" autoplay playsinline muted></video>
+
+    <div class="buttons">
+      <button id="start-camera">Buka Kamera</button>
+      <button id="stop-camera" disabled>Tutup Kamera</button>
+    </div>
+
+    <p id="status">Kamera belum diaktifkan.</p>
+  </main>
+
+  <script type="module" src="/src/camera.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f7f6f0;
+  color: #26352a;
+}
+
+.viewer-page {
+  max-width: 900px;
+  margin: auto;
+  padding: 25px 20px;
+  text-align: center;
+}
+
+header {
+  margin-bottom: 20px;
+}
+
+header h1 {
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+header p {
+  color: #657365;
+}
+
+#viewer-container {
+  position: relative;
+  width: 100%;
+  height: 450px;
+  background: #f2f2ec;
+  border-radius: 14px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#viewer-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  color: #26352a;
+}
+
+.instruction {
+  margin: 18px 0;
+  color: #657365;
+  font-size: 14px;
+}
+
+#reset-view {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  background: #315b3c;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+#reset-view:hover {
+  background: #24472e;
+}
+
+@media (max-width: 600px) {
+  .viewer-page {
+    padding: 20px 12px;
+  }
+
+  #viewer-container {
+    height: 380px;
+  }
+}

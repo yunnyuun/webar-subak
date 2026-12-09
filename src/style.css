@@ -1,0 +1,620 @@
+
+/* ======================================
+   GLOBAL
+====================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f7f6ed;
+  color: #26352a;
+}
+
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ======================================
+   NAVBAR
+====================================== */
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 8%;
+  background: #174b35;
+  position: relative;
+  z-index: 100;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.logo-museum {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.brand-text h2 {
+  font-size: 16px;
+  color: #f7f6ed;
+  letter-spacing: 1px;
+}
+
+.brand-text span {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: #d0dfd1;
+}
+
+/* ======================================
+   NAVIGATION
+====================================== */
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.nav-menu a {
+  color: #f7f6ed;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.3s;
+}
+
+.nav-menu a:hover {
+  color: #f3ca54;
+}
+
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  width: 24px;
+  height: 2px;
+  background: white;
+  border-radius: 5px;
+}
+
+/* ======================================
+   HERO BERANDA
+====================================== */
+
+.hero {
+  min-height: 570px;
+  padding: 75px 10% 90px;
+  position: relative;
+  overflow: hidden;
+  background: #174b35;
+  color: #f7f6ed;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 5;
+  max-width: 570px;
+}
+
+.hero-label {
+  color: #e6c65b;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 5.5vw, 62px);
+  line-height: 1.08;
+  margin-bottom: 20px;
+  letter-spacing: -1px;
+}
+
+.hero-description {
+  max-width: 460px;
+  color: #d2e0d4;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 28px;
+}
+
+.start-button {
+  display: inline-block;
+  padding: 14px 24px;
+  background: #f3ca54;
+  color: #26352a;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: bold;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.start-button:hover {
+  background: #ffdb75;
+  transform: translateY(-2px);
+}
+
+/* ======================================
+   ILUSTRASI PERSAWAHAN
+====================================== */
+
+.hero-illustration {
+  position: absolute;
+  width: 48%;
+  height: 330px;
+  right: 5%;
+  bottom: 0;
+  overflow: hidden;
+}
+
+.sun {
+  position: absolute;
+  width: 65px;
+  height: 65px;
+  background: #f3ca54;
+  border-radius: 50%;
+  top: 15px;
+  right: 28%;
+}
+
+.hill {
+  position: absolute;
+  width: 130%;
+  height: 180px;
+  left: -15%;
+  border-radius: 50% 50% 0 0;
+}
+
+.hill-one {
+  background: #75a66a;
+  bottom: -95px;
+  transform: rotate(-9deg);
+}
+
+.hill-two {
+  background: #94bd6c;
+  bottom: -125px;
+  left: -25%;
+  transform: rotate(8deg);
+}
+
+.hill-three {
+  background: #c4d982;
+  bottom: -160px;
+  left: -10%;
+  transform: rotate(-5deg);
+}
+
+.hero-bottom-text {
+  position: absolute;
+  bottom: 20px;
+  left: 10%;
+  z-index: 6;
+  color: #d2e0d4;
+  font-size: 10px;
+}
+
+/* ======================================
+   KOLEKSI
+====================================== */
+
+.collection-section {
+  padding: 65px 8%;
+  background: #f7f6ed;
+  min-height: 500px;
+}
+
+.collection-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.section-label {
+  color: #66805d;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.collection-heading h2 {
+  color: #26352a;
+  font-size: clamp(25px, 3vw, 35px);
+  margin-bottom: 10px;
+}
+
+.section-description {
+  color: #718071;
+  font-size: 13px;
+  line-height: 1.7;
+  max-width: 450px;
+}
+
+.collection-count {
+  font-size: 11px;
+  color: #426345;
+  background: #e5ebdc;
+  padding: 8px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+/* ======================================
+   PENCARIAN
+====================================== */
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+  padding: 0 15px;
+  margin-bottom: 25px;
+  background: white;
+  border: 1px solid #e7e8dd;
+  border-radius: 9px;
+}
+
+.search-icon {
+  font-size: 22px;
+  color: #66805d;
+}
+
+.search-box input {
+  width: 100%;
+  height: 43px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: #26352a;
+}
+
+.search-box input::placeholder {
+  color: #9a9f93;
+}
+
+/* ======================================
+   GRID KOLEKSI
+====================================== */
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.collection-card {
+  background: #ffffff;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #ecece3;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.collection-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(38, 53, 42, 0.08);
+}
+
+.collection-card-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.collection-image {
+  height: 150px;
+  background: #e4eadc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.collection-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.collection-info {
+  padding: 14px;
+}
+
+.card-category {
+  display: block;
+  font-size: 9px;
+  color: #66805d;
+  font-weight: bold;
+  letter-spacing: 1px;
+  margin-bottom: 9px;
+}
+
+.collection-info h3 {
+  font-size: 15px;
+  line-height: 1.4;
+  color: #26352a;
+  margin-bottom: 13px;
+}
+
+.card-link {
+  color: #426345;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.no-results {
+  padding: 30px 0;
+  text-align: center;
+  color: #718071;
+  font-size: 13px;
+}
+
+/* ======================================
+   TENTANG
+====================================== */
+
+.about-section {
+  padding: 65px 10%;
+  background: #e7eddf;
+}
+
+.about-section h2 {
+  max-width: 600px;
+  font-size: clamp(25px, 3vw, 36px);
+  line-height: 1.3;
+  margin-bottom: 17px;
+  color: #26352a;
+}
+
+.about-section > p:not(.section-label) {
+  max-width: 650px;
+  font-size: 14px;
+  color: #647568;
+  line-height: 1.9;
+  margin-bottom: 22px;
+}
+
+.about-button {
+  display: inline-block;
+  padding: 12px 20px;
+  background: #174b35;
+  color: white;
+  text-decoration: none;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+/* ======================================
+   FOOTER
+====================================== */
+
+.footer {
+  padding: 28px 15px;
+  text-align: center;
+  background: #123c2c;
+  color: white;
+  line-height: 1.8;
+}
+
+.footer h3 {
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.footer p {
+  font-size: 12px;
+  color: #d2e0d4;
+}
+
+.footer span {
+  display: block;
+  margin-top: 8px;
+  font-size: 10px;
+  color: #b8cbb9;
+}
+
+/* ======================================
+   TABLET
+====================================== */
+
+@media (max-width: 1000px) {
+
+  .collection-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hero-illustration {
+    opacity: 0.8;
+    right: -5%;
+  }
+
+}
+
+/* ======================================
+   MOBILE
+====================================== */
+
+@media (max-width: 768px) {
+
+  .navbar {
+    padding: 12px 5%;
+  }
+
+  .logo-museum {
+    width: 42px;
+    height: 42px;
+  }
+
+  .brand-text h2 {
+    font-size: 13px;
+  }
+
+  .brand-text span {
+    font-size: 9px;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .nav-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    padding: 12px 5%;
+    background: #174b35;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .nav-menu.active {
+    display: flex;
+  }
+
+  .nav-menu a {
+    width: 100%;
+    padding: 13px 0;
+  }
+
+  .hero {
+    min-height: 510px;
+    padding: 65px 7% 80px;
+  }
+
+  .hero h1 {
+    font-size: clamp(37px, 9vw, 48px);
+  }
+
+  .hero-description {
+    max-width: 330px;
+    font-size: 12px;
+  }
+
+  .hero-illustration {
+    width: 75%;
+    height: 190px;
+    right: -8%;
+    opacity: 0.9;
+  }
+
+  .sun {
+    width: 45px;
+    height: 45px;
+  }
+
+  .hill {
+    height: 120px;
+  }
+
+  .hero-bottom-text {
+    left: 7%;
+    bottom: 15px;
+    font-size: 9px;
+  }
+
+  .collection-section {
+    padding: 45px 5%;
+  }
+
+  .collection-heading {
+    align-items: flex-start;
+  }
+
+  .collection-heading h2 {
+    font-size: 25px;
+  }
+
+  .section-description {
+    font-size: 12px;
+  }
+
+  .collection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .collection-image {
+    height: 125px;
+  }
+
+  .collection-info {
+    padding: 11px;
+  }
+
+  .collection-info h3 {
+    font-size: 13px;
+  }
+
+  .about-section {
+    padding: 50px 7%;
+  }
+
+}
+
+/* ======================================
+   SMALL MOBILE
+====================================== */
+
+@media (max-width: 380px) {
+
+  .brand-text h2 {
+    font-size: 11px;
+  }
+
+  .brand-text span {
+    font-size: 8px;
+  }
+
+  .collection-image {
+    height: 105px;
+  }
+
+  .collection-info h3 {
+    font-size: 12px;
+  }
+
+  .collection-count {
+    font-size: 9px;
+    padding: 7px 9px;
+  }
+
+}
