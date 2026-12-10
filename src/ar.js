@@ -6,7 +6,7 @@ import './ar.css'
 import { collections } from './data/collections.js'
 
 // ======================================
-// ELEMENT HTML
+// 1. ELEMENT HTML
 // ======================================
 
 const video = document.querySelector('#camera-preview')
@@ -26,8 +26,13 @@ const guideDescription = document.querySelector('#guide-description')
 const guideCollectionName = document.querySelector('#guide-collection-name')
 const sceneCollectionName = document.querySelector('#scene-collection-name')
 
+// Pastikan elemen utama tersedia
+if (!container) {
+  throw new Error('Elemen #ar-container tidak ditemukan.')
+}
+
 // ======================================
-// DATA KOLEKSI
+// 2. DATA KOLEKSI
 // ======================================
 
 const params = new URLSearchParams(window.location.search)
@@ -47,23 +52,38 @@ const collectionModelPath =
 const avatarModelPath = '/models/avatar/avatar.glb'
 
 // ======================================
-// STATUS
+// 3. STATUS SISTEM
 // ======================================
 
 let cameraStatus = 'Menyiapkan kamera...'
 let modelStatus = 'Menyiapkan objek dan avatar...'
 
+let cameraStream = null
+let animationFrameId = null
+let avatarMixer = null
+
+let collectionModel = null
+let avatarModel = null
+
+let isPageClosed = false
+
 function updateCameraMessage() {
   if (!cameraMessage) return
 
-  const messages = [cameraStatus, modelStatus]
-    .filter(Boolean)
+  cameraMessage.textContent = [
+    cameraStatus,
+    modelStatus
+  ].filter(Boolean).join(' ')
+}
 
-  cameraMessage.textContent = messages.join(' ')
+function setAudioStatus(message) {
+  if (audioStatus) {
+    audioStatus.textContent = message
+  }
 }
 
 // ======================================
-// THREE.JS SCENE
+// 4. THREE.JS SCENE
 // ======================================
 
 const scene = new THREE.Scene()
@@ -75,23 +95,17 @@ const camera = new THREE.PerspectiveCamera(
   100
 )
 
-camera.position.set(0, 0.9, 4.5)
-
 const renderer = new THREE.WebGLRenderer({
   alpha: true,
   antialias: true
 })
 
 renderer.setPixelRatio(
-  Math.min(window.devicePixelRatio, 1.5)
-)
-
-renderer.setSize(
-  container.clientWidth,
-  container.clientHeight
+  Math.min(window.devicePixelRatio || 1, 1.5)
 )
 
 renderer.setClearColor(0x000000, 0)
+
 renderer.outputColorSpace = THREE.SRGBColorSpace
 renderer.toneMapping = THREE.ACESFilmicToneMapping
 renderer.toneMappingExposure = 1.15
@@ -99,7 +113,7 @@ renderer.toneMappingExposure = 1.15
 container.appendChild(renderer.domElement)
 
 // ======================================
-// ORBIT CONTROLS
+// 5. KONTROL OBJE 3D
 // ======================================
 
 const controls = new OrbitControls(
@@ -117,11 +131,20 @@ controls.enableRotate = true
 controls.minDistance = 2.5
 controls.maxDistance = 7
 
-controls.target.set(0, 0.7, 0)
+const defaultCameraPosition = new THREE.Vector3(
+  0, 1.1, 5
+)
+
+const defaultTarget = new THREE.Vector3(
+  0, 0.8, 0
+)
+
+camera.position.copy(defaultCameraPosition)
+controls.target.copy(defaultTarget)
 controls.update()
 
 // ======================================
-// PENCAHAYAAN
+// 6. PENCAHAYAAN
 // ======================================
 
 const hemisphereLight = new THREE.HemisphereLight(
@@ -149,23 +172,19 @@ fillLight.position.set(-3, 2, -2)
 scene.add(fillLight)
 
 // ======================================
-// GROUP DAN LOADER
+// 7. GROUP MODEL
 // ======================================
 
 const loader = new GLTFLoader()
 
 const modelGroup = new THREE.Group()
-scene.add(modelGroup)
 
-let collectionModel = null
-let avatarModel = null
-let avatarMixer = null
-let cameraStream = null
+scene.add(modelGroup)
 
 const clock = new THREE.Clock()
 
 // ======================================
-// PERSIAPAN MODEL 3D
+// 8. PERSIAPAN MODEL 3D
 // ======================================
 
 function prepareModel(model, targetSize) {
@@ -184,7 +203,7 @@ function prepareModel(model, targetSize) {
   )
 
   if (!maxDimension) {
-    throw new Error('Ukuran model tidak valid.')
+    throw new Error('Ukuran model 3D tidak valid.')
   }
 
   const scale = targetSize / maxDimension
@@ -201,7 +220,7 @@ function prepareModel(model, targetSize) {
 }
 
 // ======================================
-// MEMUAT OBJEK KOLEKSI
+// 9. MEMUAT OBJEK KOLEKSI
 // ======================================
 
 async function loadCollectionModel() {
@@ -210,28 +229,35 @@ async function loadCollectionModel() {
       collectionModelPath
     )
 
+    if (isPageClosed) return false
+
     collectionModel = prepareModel(
       gltf.scene,
       1.15
     )
 
-    // Posisi koleksi di sebelah kiri
+    // Posisi objek koleksi di sebelah kiri
     collectionModel.position.x = -0.65
     collectionModel.position.z = 0
 
     modelGroup.add(collectionModel)
 
     console.log('Objek koleksi berhasil dimuat.')
+
     return true
 
   } catch (error) {
-    console.error('Objek koleksi gagal dimuat:', error)
+    console.error(
+      'Objek koleksi gagal dimuat:',
+      error
+    )
+
     return false
   }
 }
 
 // ======================================
-// MEMUAT AVATAR VIRTUAL GUIDE
+// 10. MEMUAT AVATAR VIRTUAL GUIDE
 // ======================================
 
 async function loadAvatarModel() {
@@ -240,20 +266,24 @@ async function loadAvatarModel() {
       avatarModelPath
     )
 
+    if (isPageClosed) return false
+
     avatarModel = prepareModel(
       gltf.scene,
       1.65
     )
 
     // Posisi avatar di sebelah kanan
-    avatarModel.position.x = 0.75
-    avatarModel.position.z = 0
+    avatarModel.position.x = 0.85
+    avatarModel.position.z = 0.1
 
     modelGroup.add(avatarModel)
 
-    // Menjalankan animasi bawaan jika tersedia
+    // Animasi avatar apabila tersedia
     if (gltf.animations && gltf.animations.length > 0) {
-      avatarMixer = new THREE.AnimationMixer(avatarModel)
+      avatarMixer = new THREE.AnimationMixer(
+        avatarModel
+      )
 
       const action = avatarMixer.clipAction(
         gltf.animations[0]
@@ -261,39 +291,53 @@ async function loadAvatarModel() {
 
       action.play()
 
-      console.log('Animasi avatar berhasil dijalankan.')
+      console.log('Animasi avatar aktif.')
+
     } else {
-      console.log('Avatar tidak memiliki animasi bawaan.')
+      console.log(
+        'Avatar belum memiliki animasi bawaan.'
+      )
     }
 
     console.log('Avatar berhasil dimuat.')
+
     return true
 
   } catch (error) {
-    console.error('Avatar gagal dimuat:', error)
+    console.error(
+      'Avatar gagal dimuat:',
+      error
+    )
+
     return false
   }
 }
 
 // ======================================
-// MEMUAT SEMUA MODEL
+// 11. MEMUAT SEMUA MODEL
 // ======================================
 
 async function loadModels() {
   modelStatus = 'Memuat objek koleksi dan avatar...'
   updateCameraMessage()
 
-  const [collectionLoaded, avatarLoaded] = await Promise.all([
-    loadCollectionModel(),
-    loadAvatarModel()
-  ])
+  const [collectionLoaded, avatarLoaded] =
+    await Promise.all([
+      loadCollectionModel(),
+      loadAvatarModel()
+    ])
+
+  if (isPageClosed) return
 
   if (collectionLoaded && avatarLoaded) {
     modelStatus = 'Objek koleksi dan Virtual Guide siap.'
+
   } else if (collectionLoaded) {
     modelStatus = 'Objek siap, tetapi avatar gagal dimuat.'
+
   } else if (avatarLoaded) {
     modelStatus = 'Avatar siap, tetapi objek koleksi gagal dimuat.'
+
   } else {
     modelStatus = 'Objek dan avatar gagal dimuat. Periksa file GLB.'
   }
@@ -302,12 +346,14 @@ async function loadModels() {
 }
 
 // ======================================
-// KAMERA BELAKANG
+// 12. MENGAKTIFKAN KAMERA BELAKANG
 // ======================================
 
 async function startCamera() {
   if (!navigator.mediaDevices?.getUserMedia) {
-    cameraStatus = 'Browser tidak mendukung akses kamera.'
+    cameraStatus =
+      'Browser tidak mendukung akses kamera. Gunakan HTTPS atau localhost.'
+
     updateCameraMessage()
     return
   }
@@ -318,17 +364,41 @@ async function startCamera() {
 
     cameraStream = await navigator.mediaDevices.getUserMedia({
       audio: false,
+
       video: {
-        facingMode: { ideal: 'environment' },
-        width: { ideal: 1280 },
-        height: { ideal: 720 }
+        facingMode: {
+          ideal: 'environment'
+        },
+
+        width: {
+          ideal: 1280
+        },
+
+        height: {
+          ideal: 720
+        }
       }
     })
 
+    if (isPageClosed) {
+      cameraStream.getTracks().forEach(track => track.stop())
+      return
+    }
+
+    if (!video) {
+      throw new Error('Elemen kamera tidak ditemukan.')
+    }
+
     video.srcObject = cameraStream
+
+    video.setAttribute('playsinline', '')
+    video.setAttribute('autoplay', '')
+    video.muted = true
+
     await video.play()
 
-    cameraStatus = 'Kamera aktif.'
+    cameraStatus = 'Kamera belakang aktif.'
+
     updateCameraMessage()
 
   } catch (error) {
@@ -336,13 +406,16 @@ async function startCamera() {
 
     if (error.name === 'NotAllowedError') {
       cameraStatus =
-        'Izin kamera ditolak. Izinkan kamera melalui Chrome.'
+        'Izin kamera ditolak. Izinkan akses kamera melalui Chrome.'
+
     } else if (error.name === 'NotFoundError') {
       cameraStatus =
         'Kamera tidak ditemukan pada perangkat.'
+
     } else if (error.name === 'NotReadableError') {
       cameraStatus =
         'Kamera sedang digunakan aplikasi lain.'
+
     } else {
       cameraStatus =
         'Kamera gagal dibuka. Periksa izin dan koneksi HTTPS.'
@@ -353,7 +426,7 @@ async function startCamera() {
 }
 
 // ======================================
-// INFORMASI DAN NARASI KOLEKSI
+// 13. INFORMASI DAN NARASI KOLEKSI
 // ======================================
 
 function getNarration() {
@@ -382,33 +455,35 @@ function getNarration() {
 
   if (language === 'en-US') {
     return `Hello and welcome to the Subak Museum.
-    Today, we will learn about ${name}.
-    This collection is made from ${material}.
-    Its function is ${functionText}.
-    It is used by ${usage}.
-    Thank you for visiting the Subak Museum.`
+Today, we will learn about ${name}.
+This collection is made from ${material}.
+Its function is ${functionText}.
+It is used by ${usage}.
+Thank you for visiting the Subak Museum.`
   }
 
   return `Om Swastyastu. Selamat datang di Museum Subak.
-  Mari kita mengenal koleksi ${name}.
-  Koleksi ini terbuat dari ${material}.
-  Fungsinya adalah ${functionText}.
-  Cara penggunaannya yaitu ${usage}.
-  Terima kasih telah mengunjungi Museum Subak.`
+Mari kita mengenal koleksi ${name}.
+Koleksi ini terbuat dari ${material}.
+Fungsinya adalah ${functionText}.
+Cara penggunaannya yaitu ${usage}.
+Terima kasih telah mengunjungi Museum Subak.`
 }
 
 // ======================================
-// MEMPERBARUI PANEL VIRTUAL GUIDE
+// 14. MEMPERBARUI PANEL VIRTUAL GUIDE
 // ======================================
 
 function updateNarration() {
   if (!selectedCollection) {
     if (guideCollectionName) {
-      guideCollectionName.textContent = 'Koleksi tidak ditemukan'
+      guideCollectionName.textContent =
+        'Koleksi tidak ditemukan'
     }
 
     if (sceneCollectionName) {
-      sceneCollectionName.textContent = 'Koleksi tidak ditemukan'
+      sceneCollectionName.textContent =
+        'Koleksi tidak ditemukan'
     }
 
     if (guideDescription) {
@@ -439,14 +514,8 @@ function updateNarration() {
 }
 
 // ======================================
-// STATUS AUDIO
+// 15. STATUS AUDIO
 // ======================================
-
-function setAudioStatus(message) {
-  if (audioStatus) {
-    audioStatus.textContent = message
-  }
-}
 
 function resetAudioButtons() {
   if (pauseButton) pauseButton.disabled = true
@@ -455,21 +524,28 @@ function resetAudioButtons() {
 }
 
 // ======================================
-// AUDIO NARASI
+// 16. MEMUTAR AUDIO NARASI
 // ======================================
 
 function playNarration() {
   if (!('speechSynthesis' in window)) {
-    setAudioStatus('Browser tidak mendukung fitur suara.')
+    setAudioStatus(
+      'Browser tidak mendukung fitur suara.'
+    )
+
     return
   }
 
   if (!selectedCollection) {
-    setAudioStatus('Informasi koleksi belum tersedia.')
+    setAudioStatus(
+      'Informasi koleksi belum tersedia.'
+    )
+
     return
   }
 
   window.speechSynthesis.cancel()
+
   resetAudioButtons()
 
   const utterance = new SpeechSynthesisUtterance(
@@ -481,7 +557,9 @@ function playNarration() {
   utterance.pitch = 1
 
   utterance.onstart = () => {
-    setAudioStatus('Pemandu virtual sedang menjelaskan...')
+    setAudioStatus(
+      'Virtual Guide sedang menjelaskan...'
+    )
 
     if (pauseButton) pauseButton.disabled = false
     if (stopButton) stopButton.disabled = false
@@ -500,77 +578,98 @@ function playNarration() {
   window.speechSynthesis.speak(utterance)
 }
 
-playButton?.addEventListener('click', playNarration)
+playButton?.addEventListener(
+  'click',
+  playNarration
+)
 
 // ======================================
-// JEDA AUDIO
+// 17. JEDA AUDIO
 // ======================================
 
 pauseButton?.addEventListener('click', () => {
+  if (!window.speechSynthesis.speaking) return
+
   window.speechSynthesis.pause()
 
   pauseButton.disabled = true
-  if (resumeButton) resumeButton.disabled = false
+
+  if (resumeButton) {
+    resumeButton.disabled = false
+  }
 
   setAudioStatus('Penjelasan dijeda.')
 })
 
 // ======================================
-// LANJUTKAN AUDIO
+// 18. LANJUTKAN AUDIO
 // ======================================
 
 resumeButton?.addEventListener('click', () => {
   window.speechSynthesis.resume()
 
-  if (pauseButton) pauseButton.disabled = false
+  if (pauseButton) {
+    pauseButton.disabled = false
+  }
+
   resumeButton.disabled = true
 
   setAudioStatus('Penjelasan dilanjutkan.')
 })
 
 // ======================================
-// HENTIKAN AUDIO
+// 19. HENTIKAN AUDIO
 // ======================================
 
 stopButton?.addEventListener('click', () => {
   window.speechSynthesis.cancel()
 
   resetAudioButtons()
+
   setAudioStatus('Penjelasan dihentikan.')
 })
 
 // ======================================
-// PILIHAN BAHASA
+// 20. PILIHAN BAHASA
 // ======================================
 
 languageSelect?.addEventListener('change', () => {
   window.speechSynthesis?.cancel()
 
   resetAudioButtons()
+
   updateNarration()
 
-  setAudioStatus('Bahasa penjelasan telah diubah.')
+  setAudioStatus(
+    'Bahasa penjelasan telah diubah.'
+  )
 })
 
 // ======================================
-// ATUR ULANG TAMPILAN 3D
+// 21. ATUR ULANG TAMPILAN 3D
 // ======================================
 
 function resetView() {
-  camera.position.set(0, 0.9, 4.5)
+  camera.position.copy(defaultCameraPosition)
 
-  controls.target.set(0, 0.7, 0)
+  controls.target.copy(defaultTarget)
+
   controls.update()
+
+  setAudioStatus('Tampilan 3D berhasil diatur ulang.')
 }
 
-resetButton?.addEventListener('click', resetView)
+resetButton?.addEventListener(
+  'click',
+  resetView
+)
 
 // ======================================
-// RESPONSIVE
+// 22. RESPONSIVE RENDERER
 // ======================================
 
 function resizeRenderer() {
-  if (!container) return
+  if (!container || isPageClosed) return
 
   const width = container.clientWidth
   const height = container.clientHeight
@@ -578,20 +677,24 @@ function resizeRenderer() {
   if (!width || !height) return
 
   camera.aspect = width / height
+
   camera.updateProjectionMatrix()
 
   renderer.setSize(width, height)
 }
 
-window.addEventListener('resize', resizeRenderer)
+window.addEventListener(
+  'resize',
+  resizeRenderer
+)
 
 // ======================================
-// ANIMASI THREE.JS
+// 23. ANIMASI THREE.JS
 // ======================================
-
-let animationFrameId
 
 function animate() {
+  if (isPageClosed) return
+
   animationFrameId = requestAnimationFrame(animate)
 
   controls.update()
@@ -606,21 +709,29 @@ function animate() {
 }
 
 // ======================================
-// INISIALISASI
+// 24. INISIALISASI SISTEM
 // ======================================
 
-updateNarration()
-resetAudioButtons()
+async function initializeAR() {
+  updateNarration()
 
-resizeRenderer()
-animate()
+  resetAudioButtons()
 
-// Kamera dan model dimuat otomatis
-startCamera()
-loadModels()
+  resizeRenderer()
+
+  animate()
+
+  // Memuat model dan kamera
+  await Promise.all([
+    startCamera(),
+    loadModels()
+  ])
+}
+
+initializeAR()
 
 // ======================================
-// MEMBERSIHKAN RESOURCE
+// 25. MEMBERSIHKAN RESOURCE
 // ======================================
 
 function disposeModel(model) {
@@ -632,7 +743,10 @@ function disposeModel(model) {
     object.geometry?.dispose()
 
     if (Array.isArray(object.material)) {
-      object.material.forEach(material => material.dispose())
+      object.material.forEach(material => {
+        material.dispose()
+      })
+
     } else {
       object.material?.dispose()
     }
@@ -640,25 +754,40 @@ function disposeModel(model) {
 }
 
 window.addEventListener('pagehide', () => {
+  isPageClosed = true
+
+  // Menghentikan kamera
   if (cameraStream) {
     cameraStream.getTracks().forEach(track => {
       track.stop()
     })
+
+    cameraStream = null
   }
 
   if (video) {
     video.srcObject = null
   }
 
+  // Menghentikan audio
   window.speechSynthesis?.cancel()
 
-  cancelAnimationFrame(animationFrameId)
+  // Menghentikan animasi
+  if (animationFrameId !== null) {
+    cancelAnimationFrame(animationFrameId)
+  }
 
+  // Membersihkan model
   avatarMixer?.stopAllAction()
+
   controls.dispose()
 
   disposeModel(collectionModel)
   disposeModel(avatarModel)
 
   renderer.dispose()
+
+  if (renderer.domElement.parentNode === container) {
+    container.removeChild(renderer.domElement)
+  }
 })
