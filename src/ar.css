@@ -1,84 +1,144 @@
 
-/* =====================================
-   GLOBAL
-===================================== */
+/* =========================================
+   MUSEUM SUBAK - AR VIRTUAL GUIDE
+   Museum Exhibition x Futuristic
+========================================= */
+
+:root {
+  --green-dark: #183c2b;
+  --green-main: #315b3c;
+  --green-light: #eaf0e7;
+  --cream: #f7f6f0;
+  --gold: #c7ad70;
+  --gold-light: #e9d9aa;
+  --text-main: #26352a;
+  --text-muted: #748075;
+  --white: #ffffff;
+  --border: #e8e6da;
+}
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #f7f6f0;
-  color: #26352a;
+  background: var(--cream);
+  color: var(--text-main);
+}
+
+button,
+select {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
 }
 
 .ar-page {
   min-height: 100vh;
-  padding-bottom: 30px;
+  padding-bottom: 25px;
 }
 
-/* =====================================
+/* =========================================
    HEADER
-===================================== */
+========================================= */
 
 .ar-header {
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 75px;
-  padding: 15px 20px;
+  min-height: 82px;
+  padding: 14px 25px;
 }
 
 .ar-header-title {
   text-align: center;
 }
 
-.ar-header h2 {
+.ar-header-title h2 {
   margin: 0;
-  color: #315b3c;
+  color: var(--green-main);
   font-size: 21px;
-  letter-spacing: 1px;
+  letter-spacing: 1.8px;
 }
 
-.ar-header-title span {
+.ar-header-title > span {
   display: block;
-  margin-top: 4px;
-  color: #777e74;
-  font-size: 12px;
+  margin-top: 5px;
+  color: #858a7e;
+  font-size: 10px;
+  letter-spacing: 1.5px;
 }
 
 .back-button {
   position: absolute;
-  left: 22px;
+  left: 25px;
   top: 50%;
   transform: translateY(-50%);
-  color: #315b3c;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--green-main);
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
+  transition: color .2s ease;
 }
 
-/* =====================================
-   AR CAMERA
-===================================== */
+.back-button:hover {
+  color: var(--gold);
+}
+
+.header-indicator {
+  position: absolute;
+  right: 25px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #788277;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.header-indicator span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7c9a69;
+  box-shadow: 0 0 8px rgba(124,154,105,.5);
+}
+
+/* =========================================
+   AR CAMERA EXHIBITION
+========================================= */
 
 .ar-view {
   position: relative;
+  isolation: isolate;
   width: calc(100% - 40px);
   max-width: 1150px;
-  height: 58vh;
-  min-height: 390px;
-  max-height: 650px;
+  height: 62vh;
+  min-height: 420px;
+  max-height: 680px;
   margin: 0 auto;
   overflow: hidden;
-  background: #252b25;
-  border-radius: 16px;
-  box-shadow: 0 5px 18px rgba(0,0,0,.12);
-  isolation: isolate;
+  border: 1px solid rgba(199,173,112,.48);
+  border-radius: 22px;
+  background: #17291f;
+  box-shadow:
+    0 15px 38px rgba(26,47,32,.15),
+    inset 0 0 0 1px rgba(255,255,255,.05);
 }
+
+/* Camera */
 
 #camera-preview {
   position: absolute;
@@ -87,12 +147,16 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  background: #1c2c22;
 }
+
+/* Three.js */
 
 #ar-container {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
+  overflow: hidden;
   touch-action: none;
 }
 
@@ -103,222 +167,462 @@ body {
   touch-action: none;
 }
 
-.camera-message {
+/* Overlay */
+
+.ar-view::after {
+  content: "";
   position: absolute;
+  inset: 0;
   z-index: 3;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100% - 28px);
-  padding: 9px 14px;
-  border-radius: 20px;
-  background: rgba(0,0,0,.65);
-  color: white;
-  font-size: 12px;
-  text-align: center;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(12,31,21,.72) 0%,
+      rgba(12,31,21,.15) 20%,
+      transparent 48%,
+      rgba(12,31,21,.12) 65%,
+      rgba(12,31,21,.76) 100%
+    );
 }
 
-/* =====================================
-   AR CONTROL
-===================================== */
+/* =========================================
+   CAMERA TOP INFORMATION
+========================================= */
 
-.ar-controls {
+.ar-scene-top {
   position: absolute;
   z-index: 4;
-  left: 0;
-  right: 0;
-  bottom: 15px;
+  top: 22px;
+  left: 25px;
+  right: 25px;
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   pointer-events: none;
 }
 
-.ar-controls button {
-  border: 1px solid rgba(255,255,255,.3);
-  border-radius: 9px;
-  padding: 11px 16px;
-  background: rgba(247,246,240,.94);
-  color: #315b3c;
-  font-weight: 600;
-  cursor: pointer;
-  pointer-events: auto;
+.scene-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fffdf5;
 }
 
-/* =====================================
-   VIRTUAL GUIDE PANEL
-===================================== */
+.scene-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 13px rgba(199,173,112,.8);
+}
+
+.scene-brand strong {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+}
+
+.scene-brand small {
+  display: block;
+  margin-top: 4px;
+  color: rgba(255,255,255,.67);
+  font-size: 8px;
+  letter-spacing: 1.6px;
+}
+
+.scene-category {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid rgba(233,217,170,.35);
+  border-radius: 30px;
+  background: rgba(19,44,30,.68);
+  color: #f4e8c8;
+  font-size: 9px;
+  letter-spacing: 1px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.scene-category span {
+  color: var(--gold);
+}
+
+/* =========================================
+   CAMERA COLLECTION CAPTION
+========================================= */
+
+.ar-scene-caption {
+  position: absolute;
+  z-index: 4;
+  left: 26px;
+  bottom: 30px;
+  max-width: 320px;
+  pointer-events: none;
+  color: white;
+}
+
+.caption-label {
+  color: var(--gold-light);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.ar-scene-caption h3 {
+  margin: 8px 0 6px;
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.ar-scene-caption p {
+  margin: 0;
+  color: rgba(255,255,255,.75);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   CAMERA MESSAGE
+========================================= */
+
+.camera-message {
+  position: absolute;
+  z-index: 6;
+  top: 75px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 30px);
+  padding: 9px 15px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 30px;
+  background: rgba(15,35,24,.78);
+  color: #fffdf5;
+  font-size: 11px;
+  text-align: center;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* =========================================
+   CAMERA HINT
+========================================= */
+
+.ar-scene-hint {
+  position: absolute;
+  z-index: 4;
+  right: 23px;
+  bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+  border: 1px solid rgba(255,255,255,.19);
+  border-radius: 30px;
+  background: rgba(18,43,29,.65);
+  color: #fff8e8;
+  font-size: 10px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+.ar-scene-hint span {
+  color: var(--gold-light);
+  font-size: 15px;
+}
+
+/* =========================================
+   RESET BUTTON
+========================================= */
+
+.ar-controls {
+  position: absolute;
+  z-index: 5;
+  top: 78px;
+  right: 22px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ar-controls button {
+  padding: 9px 13px;
+  border: 1px solid rgba(233,217,170,.4);
+  border-radius: 25px;
+  background: rgba(20,48,32,.78);
+  color: #fff7e4;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background .2s ease;
+}
+
+.ar-controls button:hover {
+  background: var(--green-main);
+}
+
+/* =========================================
+   GUIDE PANEL
+========================================= */
 
 .guide-panel {
   width: calc(100% - 40px);
   max-width: 1150px;
-  margin: 20px auto;
-  padding: 24px;
-  background: #ffffff;
-  border: 1px solid #e9e9e1;
-  border-radius: 16px;
-  box-shadow: 0 4px 16px rgba(0,0,0,.05);
+  margin: 22px auto;
+  padding: 25px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: #fffefb;
+  box-shadow: 0 10px 30px rgba(37,54,39,.055);
 }
 
-/* TOP PANEL */
+/* Guide heading */
 
 .guide-top {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding-bottom: 17px;
-  border-bottom: 1px solid #eeeeea;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid #eeede5;
 }
 
 .guide-label {
-  color: #66846a;
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 1px;
+  color: #a28a50;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
 }
 
 .guide-top h3 {
-  margin: 6px 0 0;
-  color: #315b3c;
+  margin: 7px 0 0;
+  color: var(--green-main);
   font-size: 19px;
 }
 
+.guide-subtitle {
+  margin: 7px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
 .guide-status {
-  color: #39804c;
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #59815b;
+  font-size: 10px;
   white-space: nowrap;
 }
 
-/* COLLECTION INFORMATION */
+.guide-status span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6d9b65;
+}
+
+/* =========================================
+   COLLECTION INFORMATION
+========================================= */
 
 .guide-collection {
-  margin-top: 18px;
-  padding: 15px 17px;
-  border-radius: 11px;
-  background: #f7f8f3;
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #e9e9dd;
+  border-left: 3px solid var(--gold);
+  border-radius: 13px;
+  background:
+    linear-gradient(120deg,#f7f7ef 0%,#fbfaf5 100%);
+}
+
+.collection-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .collection-label {
-  color: #82907e;
-  font-size: 10px;
-  font-weight: bold;
-  letter-spacing: .8px;
+  color: #98834e;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
 }
 
 .guide-collection h4 {
-  margin: 7px 0;
-  color: #315b3c;
-  font-size: 17px;
+  margin: 8px 0;
+  color: var(--green-main);
+  font-size: 18px;
+}
+
+.collection-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e4d8b8;
+  border-radius: 11px;
+  background: #fffdf6;
+  color: #a68d52;
+  font-size: 16px;
 }
 
 .guide-collection p {
   margin: 0;
-  color: #626b61;
-  font-size: 13px;
-  line-height: 1.6;
+  color: #697267;
+  font-size: 12px;
+  line-height: 1.8;
 }
 
-/* AVATAR AND GUIDE INFORMATION */
-
-.guide-content {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin-top: 19px;
-  padding: 17px;
-  border: 1px solid #edf0e9;
-  border-radius: 12px;
-}
-
-.guide-avatar {
-  flex-shrink: 0;
-  width: 105px;
-  height: 105px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #e9eee7;
-}
-
-.guide-avatar img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.guide-info h4 {
-  margin: 0 0 8px;
-  color: #315b3c;
-  font-size: 15px;
-}
-
-.guide-info p {
-  margin: 0;
-  color: #626b61;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-/* =====================================
-   LANGUAGE
-===================================== */
+/* =========================================
+   LANGUAGE SELECTOR
+========================================= */
 
 .guide-language {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  margin-top: 20px;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 21px;
+  padding: 15px 0;
+  border-bottom: 1px solid #eeede5;
 }
 
-.guide-language label {
-  color: #52634f;
-  font-size: 13px;
-  font-weight: 600;
+.language-description {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.language-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 10px;
+  background: var(--green-light);
+  color: var(--green-main);
+  font-size: 17px;
+}
+
+.language-description strong,
+.language-description small {
+  display: block;
+}
+
+.language-description strong {
+  color: #405442;
+  font-size: 12px;
+}
+
+.language-description small {
+  margin-top: 4px;
+  color: #899087;
+  font-size: 10px;
 }
 
 .guide-language select {
-  min-width: 180px;
+  min-width: 185px;
   padding: 11px 13px;
-  border: 1px solid #dfe5da;
-  border-radius: 8px;
-  background: #f7f8f3;
-  color: #26352a;
-  font-size: 13px;
+  border: 1px solid #dedfd3;
+  border-radius: 9px;
   outline: none;
+  background: #fffefb;
+  color: var(--text-main);
+  font-size: 12px;
+  cursor: pointer;
 }
 
-/* =====================================
-   AUDIO CONTROL
-===================================== */
+.guide-language select:focus {
+  border-color: var(--gold);
+}
+
+/* =========================================
+   AUDIO GUIDE
+========================================= */
 
 .guide-audio {
-  margin-top: 17px;
-  padding-top: 17px;
-  border-top: 1px solid #eeeeea;
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 15px;
+  background:
+    linear-gradient(125deg,#1b3d2b,#294d36);
+  box-shadow: 0 8px 18px rgba(26,58,39,.09);
+}
+
+.audio-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.audio-label {
+  color: var(--gold-light);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.audio-heading h4 {
+  margin: 6px 0 0;
+  color: #fffdf5;
+  font-size: 15px;
+}
+
+.audio-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 37px;
+  height: 37px;
+  border: 1px solid rgba(233,217,170,.3);
+  border-radius: 11px;
+  color: var(--gold-light);
+  font-size: 19px;
 }
 
 .guide-audio button {
-  border: none;
-  border-radius: 8px;
-  padding: 11px 16px;
-  background: #e9eee7;
-  color: #315b3c;
-  font-size: 13px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 11px 15px;
+  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   transition: .2s ease;
 }
 
 .guide-audio button:hover:not(:disabled) {
-  filter: brightness(.95);
+  transform: translateY(-1px);
+  filter: brightness(1.04);
 }
 
 .guide-audio .play-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
   width: 100%;
-  padding: 13px;
-  background: #315b3c;
-  color: white;
+  padding: 14px;
+  background: var(--gold-light);
+  color: #263d2d;
+  font-size: 12px;
+}
+
+.play-button span {
+  font-size: 14px;
 }
 
 .audio-secondary {
@@ -326,121 +630,264 @@ body {
   justify-content: center;
   flex-wrap: wrap;
   gap: 9px;
-  margin-top: 10px;
+  margin-top: 11px;
+}
+
+.audio-secondary button {
+  flex: 1;
+  min-width: 90px;
+  border-color: rgba(255,255,255,.17);
+  background: rgba(255,255,255,.08);
+  color: #f5f4e9;
 }
 
 .guide-audio button:disabled {
-  opacity: .45;
+  opacity: .4;
   cursor: not-allowed;
 }
 
 #audio-status {
-  margin: 12px 0 0;
-  color: #778075;
-  font-size: 12px;
+  margin: 13px 0 0;
+  color: rgba(255,255,255,.73);
+  font-size: 10px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* =========================================
+   INTERACTION HINT
+========================================= */
+
+.interaction-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 17px 0 0;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: #f2f4ed;
+  color: #707a6e;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.interaction-hint span {
+  color: #9c854b;
+  font-size: 14px;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.ar-footer {
+  padding: 9px 15px 0;
   text-align: center;
 }
 
-/* =====================================
-   INTERACTION HINT
-===================================== */
-
-.interaction-hint {
-  margin: 17px 0 0;
-  padding: 12px 14px;
-  border-radius: 9px;
-  background: #f7f8f3;
-  color: #626b61;
-  font-size: 12px;
-  line-height: 1.6;
+.ar-footer p {
+  margin: 0;
+  color: #71806e;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
 }
 
-/* =====================================
+.ar-footer span {
+  display: block;
+  margin-top: 5px;
+  color: #999d91;
+  font-size: 9px;
+}
+
+/* =========================================
+   RESPONSIVE TABLET
+========================================= */
+
+@media (max-width: 850px) {
+
+  .header-indicator {
+    display: none;
+  }
+
+  .ar-view {
+    height: 58vh;
+    min-height: 390px;
+  }
+
+  .ar-scene-caption {
+    max-width: 260px;
+  }
+
+}
+
+/* =========================================
    RESPONSIVE MOBILE
-===================================== */
+========================================= */
 
 @media (max-width: 600px) {
 
+  .ar-page {
+    padding-bottom: 18px;
+  }
+
   .ar-header {
-    min-height: 68px;
+    min-height: 70px;
     padding: 12px 10px;
   }
 
-  .ar-header h2 {
-    font-size: 17px;
+  .ar-header-title h2 {
+    font-size: 16px;
+    letter-spacing: 1.2px;
+  }
+
+  .ar-header-title > span {
+    font-size: 8px;
+    letter-spacing: 1px;
   }
 
   .back-button {
-    left: 10px;
-    font-size: 12px;
+    left: 11px;
+    gap: 4px;
+    font-size: 11px;
   }
 
   .ar-view {
     width: calc(100% - 20px);
-    height: 48vh;
-    min-height: 320px;
-    max-height: 480px;
-    border-radius: 12px;
+    height: 55vh;
+    min-height: 360px;
+    max-height: 510px;
+    border-radius: 17px;
+  }
+
+  .ar-scene-top {
+    top: 15px;
+    left: 14px;
+    right: 14px;
+  }
+
+  .scene-brand {
+    gap: 7px;
+  }
+
+  .scene-brand strong {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .scene-brand small {
+    font-size: 7px;
+  }
+
+  .scene-category {
+    padding: 7px 9px;
+    font-size: 7px;
+    gap: 5px;
+  }
+
+  .camera-message {
+    top: 65px;
+    font-size: 9px;
+    padding: 8px 11px;
+  }
+
+  .ar-controls {
+    top: 105px;
+    right: 13px;
   }
 
   .ar-controls button {
-    padding: 10px 13px;
-    font-size: 12px;
+    padding: 8px 10px;
+    font-size: 9px;
+  }
+
+  .ar-scene-caption {
+    left: 15px;
+    bottom: 20px;
+    max-width: 175px;
+  }
+
+  .caption-label {
+    font-size: 8px;
+  }
+
+  .ar-scene-caption h3 {
+    font-size: 15px;
+  }
+
+  .ar-scene-caption p {
+    font-size: 9px;
+  }
+
+  .ar-scene-hint {
+    right: 12px;
+    bottom: 20px;
+    gap: 5px;
+    padding: 8px 9px;
+    font-size: 8px;
   }
 
   .guide-panel {
     width: calc(100% - 20px);
-    margin: 14px auto;
+    margin: 15px auto;
     padding: 17px;
-    border-radius: 13px;
+    border-radius: 15px;
+  }
+
+  .guide-top {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+    padding-bottom: 15px;
   }
 
   .guide-top h3 {
     font-size: 16px;
   }
 
-  .guide-status {
+  .guide-subtitle {
     font-size: 10px;
   }
 
+  .guide-status {
+    font-size: 9px;
+  }
+
   .guide-collection {
-    padding: 13px;
+    margin-top: 15px;
+    padding: 15px;
   }
 
   .guide-collection h4 {
     font-size: 15px;
   }
 
-  .guide-content {
-    gap: 12px;
-    padding: 12px;
+  .guide-collection p {
+    font-size: 11px;
   }
 
-  .guide-avatar {
-    width: 76px;
-    height: 76px;
-    border-radius: 10px;
-  }
-
-  .guide-info h4 {
-    font-size: 13px;
-  }
-
-  .guide-info p {
-    font-size: 12px;
+  .collection-symbol {
+    width: 31px;
+    height: 31px;
   }
 
   .guide-language {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
+    gap: 12px;
+    padding: 15px 0;
   }
 
   .guide-language select {
     width: 100%;
   }
 
-  .guide-audio .play-button {
-    font-size: 12px;
+  .guide-audio {
+    padding: 15px;
+  }
+
+  .audio-heading h4 {
+    font-size: 14px;
   }
 
   .audio-secondary {
@@ -448,11 +895,45 @@ body {
   }
 
   .audio-secondary button {
-    padding: 9px 10px;
-    font-size: 11px;
+    min-width: 0;
+    padding: 10px 6px;
+    font-size: 9px;
   }
 
   .interaction-hint {
-    font-size: 11px;
+    font-size: 9px;
   }
+
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+
+  .back-button {
+    font-size: 10px;
+  }
+
+  .ar-header-title h2 {
+    font-size: 14px;
+  }
+
+  .scene-category {
+    font-size: 6px;
+  }
+
+  .ar-scene-caption {
+    max-width: 145px;
+  }
+
+  .ar-scene-hint {
+    max-width: 130px;
+  }
+
+  .audio-secondary button {
+    font-size: 8px;
+  }
+
 }

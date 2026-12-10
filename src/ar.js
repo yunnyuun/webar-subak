@@ -24,6 +24,7 @@ const stopButton = document.querySelector('#stop-audio')
 const audioStatus = document.querySelector('#audio-status')
 const guideDescription = document.querySelector('#guide-description')
 const guideCollectionName = document.querySelector('#guide-collection-name')
+const sceneCollectionName = document.querySelector('#scene-collection-name')
 
 // ======================================
 // DATA KOLEKSI
@@ -43,18 +44,22 @@ const collectionModelPath =
   selectedCollection?.model ||
   '/models/koleksi/ob-1.glb'
 
+const avatarModelPath = '/models/avatar/avatar.glb'
+
 // ======================================
 // STATUS
 // ======================================
 
 let cameraStatus = 'Menyiapkan kamera...'
-let modelStatus = 'Menyiapkan objek 3D...'
+let modelStatus = 'Menyiapkan objek dan avatar...'
 
 function updateCameraMessage() {
   if (!cameraMessage) return
 
-  cameraMessage.textContent =
-    `${cameraStatus} ${modelStatus}`
+  const messages = [cameraStatus, modelStatus]
+    .filter(Boolean)
+
+  cameraMessage.textContent = messages.join(' ')
 }
 
 // ======================================
@@ -70,7 +75,7 @@ const camera = new THREE.PerspectiveCamera(
   100
 )
 
-camera.position.set(0, 0.8, 3.8)
+camera.position.set(0, 0.9, 4.5)
 
 const renderer = new THREE.WebGLRenderer({
   alpha: true,
@@ -88,6 +93,8 @@ renderer.setSize(
 
 renderer.setClearColor(0x000000, 0)
 renderer.outputColorSpace = THREE.SRGBColorSpace
+renderer.toneMapping = THREE.ACESFilmicToneMapping
+renderer.toneMappingExposure = 1.15
 
 container.appendChild(renderer.domElement)
 
@@ -107,10 +114,10 @@ controls.enablePan = false
 controls.enableZoom = true
 controls.enableRotate = true
 
-controls.minDistance = 2
+controls.minDistance = 2.5
 controls.maxDistance = 7
 
-controls.target.set(0, 0.55, 0)
+controls.target.set(0, 0.7, 0)
 controls.update()
 
 // ======================================
@@ -127,23 +134,35 @@ scene.add(hemisphereLight)
 
 const mainLight = new THREE.DirectionalLight(
   0xffffff,
-  2
+  2.2
 )
 
 mainLight.position.set(2, 4, 5)
 scene.add(mainLight)
 
+const fillLight = new THREE.DirectionalLight(
+  0xffe3ad,
+  0.8
+)
+
+fillLight.position.set(-3, 2, -2)
+scene.add(fillLight)
+
 // ======================================
-// LOADER DAN MODEL
+// GROUP DAN LOADER
 // ======================================
 
 const loader = new GLTFLoader()
 
-let collectionModel = null
-let cameraStream = null
-
 const modelGroup = new THREE.Group()
 scene.add(modelGroup)
+
+let collectionModel = null
+let avatarModel = null
+let avatarMixer = null
+let cameraStream = null
+
+const clock = new THREE.Clock()
 
 // ======================================
 // PERSIAPAN MODEL 3D
@@ -172,9 +191,6 @@ function prepareModel(model, targetSize) {
 
   model.scale.setScalar(scale)
 
-  // Memusatkan objek secara horizontal
-  // dan menempatkan bagian bawah pada posisi Y = 0
-
   model.position.set(
     -center.x * scale,
     -box.min.y * scale,
@@ -190,34 +206,99 @@ function prepareModel(model, targetSize) {
 
 async function loadCollectionModel() {
   try {
-    modelStatus = 'Memuat objek 3D...'
-    updateCameraMessage()
-
     const gltf = await loader.loadAsync(
       collectionModelPath
     )
 
     collectionModel = prepareModel(
       gltf.scene,
-      1.5
+      1.15
     )
 
-    // Objek berada di tengah area kamera
-    collectionModel.position.x = 0
+    // Posisi koleksi di sebelah kiri
+    collectionModel.position.x = -0.65
+    collectionModel.position.z = 0
 
     modelGroup.add(collectionModel)
 
-    modelStatus = 'Objek 3D siap ditampilkan.'
-    updateCameraMessage()
+    console.log('Objek koleksi berhasil dimuat.')
+    return true
 
   } catch (error) {
-    console.error('Objek gagal dimuat:', error)
-
-    modelStatus =
-      'Objek 3D gagal dimuat. Periksa file GLB.'
-
-    updateCameraMessage()
+    console.error('Objek koleksi gagal dimuat:', error)
+    return false
   }
+}
+
+// ======================================
+// MEMUAT AVATAR VIRTUAL GUIDE
+// ======================================
+
+async function loadAvatarModel() {
+  try {
+    const gltf = await loader.loadAsync(
+      avatarModelPath
+    )
+
+    avatarModel = prepareModel(
+      gltf.scene,
+      1.65
+    )
+
+    // Posisi avatar di sebelah kanan
+    avatarModel.position.x = 0.75
+    avatarModel.position.z = 0
+
+    modelGroup.add(avatarModel)
+
+    // Menjalankan animasi bawaan jika tersedia
+    if (gltf.animations && gltf.animations.length > 0) {
+      avatarMixer = new THREE.AnimationMixer(avatarModel)
+
+      const action = avatarMixer.clipAction(
+        gltf.animations[0]
+      )
+
+      action.play()
+
+      console.log('Animasi avatar berhasil dijalankan.')
+    } else {
+      console.log('Avatar tidak memiliki animasi bawaan.')
+    }
+
+    console.log('Avatar berhasil dimuat.')
+    return true
+
+  } catch (error) {
+    console.error('Avatar gagal dimuat:', error)
+    return false
+  }
+}
+
+// ======================================
+// MEMUAT SEMUA MODEL
+// ======================================
+
+async function loadModels() {
+  modelStatus = 'Memuat objek koleksi dan avatar...'
+  updateCameraMessage()
+
+  const [collectionLoaded, avatarLoaded] = await Promise.all([
+    loadCollectionModel(),
+    loadAvatarModel()
+  ])
+
+  if (collectionLoaded && avatarLoaded) {
+    modelStatus = 'Objek koleksi dan Virtual Guide siap.'
+  } else if (collectionLoaded) {
+    modelStatus = 'Objek siap, tetapi avatar gagal dimuat.'
+  } else if (avatarLoaded) {
+    modelStatus = 'Avatar siap, tetapi objek koleksi gagal dimuat.'
+  } else {
+    modelStatus = 'Objek dan avatar gagal dimuat. Periksa file GLB.'
+  }
+
+  updateCameraMessage()
 }
 
 // ======================================
@@ -226,9 +307,7 @@ async function loadCollectionModel() {
 
 async function startCamera() {
   if (!navigator.mediaDevices?.getUserMedia) {
-    cameraStatus =
-      'Browser tidak mendukung akses kamera.'
-
+    cameraStatus = 'Browser tidak mendukung akses kamera.'
     updateCameraMessage()
     return
   }
@@ -247,7 +326,6 @@ async function startCamera() {
     })
 
     video.srcObject = cameraStream
-
     await video.play()
 
     cameraStatus = 'Kamera aktif.'
@@ -259,11 +337,12 @@ async function startCamera() {
     if (error.name === 'NotAllowedError') {
       cameraStatus =
         'Izin kamera ditolak. Izinkan kamera melalui Chrome.'
-
     } else if (error.name === 'NotFoundError') {
       cameraStatus =
         'Kamera tidak ditemukan pada perangkat.'
-
+    } else if (error.name === 'NotReadableError') {
+      cameraStatus =
+        'Kamera sedang digunakan aplikasi lain.'
     } else {
       cameraStatus =
         'Kamera gagal dibuka. Periksa izin dan koneksi HTTPS.'
@@ -274,7 +353,7 @@ async function startCamera() {
 }
 
 // ======================================
-// INFORMASI KOLEKSI
+// INFORMASI DAN NARASI KOLEKSI
 // ======================================
 
 function getNarration() {
@@ -282,7 +361,7 @@ function getNarration() {
     return 'Informasi koleksi belum tersedia.'
   }
 
-  const language = languageSelect.value
+  const language = languageSelect?.value || 'id-ID'
   const item = selectedCollection
 
   const name = language === 'en-US'
@@ -324,20 +403,39 @@ function getNarration() {
 
 function updateNarration() {
   if (!selectedCollection) {
-    guideCollectionName.textContent = 'Koleksi tidak ditemukan'
-    guideDescription.textContent =
-      'Informasi koleksi belum tersedia.'
+    if (guideCollectionName) {
+      guideCollectionName.textContent = 'Koleksi tidak ditemukan'
+    }
+
+    if (sceneCollectionName) {
+      sceneCollectionName.textContent = 'Koleksi tidak ditemukan'
+    }
+
+    if (guideDescription) {
+      guideDescription.textContent =
+        'Informasi koleksi belum tersedia.'
+    }
+
     return
   }
 
-  const language = languageSelect.value
+  const language = languageSelect?.value || 'id-ID'
 
-  guideCollectionName.textContent =
-    language === 'en-US'
-      ? (selectedCollection.nameEn || selectedCollection.name)
-      : selectedCollection.name
+  const collectionName = language === 'en-US'
+    ? (selectedCollection.nameEn || selectedCollection.name)
+    : selectedCollection.name
 
-  guideDescription.textContent = getNarration()
+  if (guideCollectionName) {
+    guideCollectionName.textContent = collectionName
+  }
+
+  if (sceneCollectionName) {
+    sceneCollectionName.textContent = collectionName
+  }
+
+  if (guideDescription) {
+    guideDescription.textContent = getNarration()
+  }
 }
 
 // ======================================
@@ -345,13 +443,15 @@ function updateNarration() {
 // ======================================
 
 function setAudioStatus(message) {
-  audioStatus.textContent = message
+  if (audioStatus) {
+    audioStatus.textContent = message
+  }
 }
 
 function resetAudioButtons() {
-  pauseButton.disabled = true
-  resumeButton.disabled = true
-  stopButton.disabled = true
+  if (pauseButton) pauseButton.disabled = true
+  if (resumeButton) resumeButton.disabled = true
+  if (stopButton) stopButton.disabled = true
 }
 
 // ======================================
@@ -360,16 +460,12 @@ function resetAudioButtons() {
 
 function playNarration() {
   if (!('speechSynthesis' in window)) {
-    setAudioStatus(
-      'Browser tidak mendukung fitur suara.'
-    )
+    setAudioStatus('Browser tidak mendukung fitur suara.')
     return
   }
 
   if (!selectedCollection) {
-    setAudioStatus(
-      'Informasi koleksi belum tersedia.'
-    )
+    setAudioStatus('Informasi koleksi belum tersedia.')
     return
   }
 
@@ -380,17 +476,15 @@ function playNarration() {
     getNarration()
   )
 
-  utterance.lang = languageSelect.value
+  utterance.lang = languageSelect?.value || 'id-ID'
   utterance.rate = 0.9
   utterance.pitch = 1
 
   utterance.onstart = () => {
-    setAudioStatus(
-      'Pemandu virtual sedang menjelaskan...'
-    )
+    setAudioStatus('Pemandu virtual sedang menjelaskan...')
 
-    pauseButton.disabled = false
-    stopButton.disabled = false
+    if (pauseButton) pauseButton.disabled = false
+    if (stopButton) stopButton.disabled = false
   }
 
   utterance.onend = () => {
@@ -406,17 +500,17 @@ function playNarration() {
   window.speechSynthesis.speak(utterance)
 }
 
-playButton.addEventListener('click', playNarration)
+playButton?.addEventListener('click', playNarration)
 
 // ======================================
 // JEDA AUDIO
 // ======================================
 
-pauseButton.addEventListener('click', () => {
+pauseButton?.addEventListener('click', () => {
   window.speechSynthesis.pause()
 
   pauseButton.disabled = true
-  resumeButton.disabled = false
+  if (resumeButton) resumeButton.disabled = false
 
   setAudioStatus('Penjelasan dijeda.')
 })
@@ -425,10 +519,10 @@ pauseButton.addEventListener('click', () => {
 // LANJUTKAN AUDIO
 // ======================================
 
-resumeButton.addEventListener('click', () => {
+resumeButton?.addEventListener('click', () => {
   window.speechSynthesis.resume()
 
-  pauseButton.disabled = false
+  if (pauseButton) pauseButton.disabled = false
   resumeButton.disabled = true
 
   setAudioStatus('Penjelasan dilanjutkan.')
@@ -438,11 +532,10 @@ resumeButton.addEventListener('click', () => {
 // HENTIKAN AUDIO
 // ======================================
 
-stopButton.addEventListener('click', () => {
+stopButton?.addEventListener('click', () => {
   window.speechSynthesis.cancel()
 
   resetAudioButtons()
-
   setAudioStatus('Penjelasan dihentikan.')
 })
 
@@ -450,34 +543,35 @@ stopButton.addEventListener('click', () => {
 // PILIHAN BAHASA
 // ======================================
 
-languageSelect.addEventListener('change', () => {
+languageSelect?.addEventListener('change', () => {
   window.speechSynthesis?.cancel()
 
   resetAudioButtons()
-
   updateNarration()
 
-  setAudioStatus(
-    'Bahasa penjelasan telah diubah.'
-  )
+  setAudioStatus('Bahasa penjelasan telah diubah.')
 })
 
 // ======================================
-// ATUR ULANG OBJEK 3D
+// ATUR ULANG TAMPILAN 3D
 // ======================================
 
-resetButton.addEventListener('click', () => {
-  camera.position.set(0, 0.8, 3.8)
+function resetView() {
+  camera.position.set(0, 0.9, 4.5)
 
-  controls.target.set(0, 0.55, 0)
+  controls.target.set(0, 0.7, 0)
   controls.update()
-})
+}
+
+resetButton?.addEventListener('click', resetView)
 
 // ======================================
 // RESPONSIVE
 // ======================================
 
 function resizeRenderer() {
+  if (!container) return
+
   const width = container.clientWidth
   const height = container.clientHeight
 
@@ -492,7 +586,7 @@ function resizeRenderer() {
 window.addEventListener('resize', resizeRenderer)
 
 // ======================================
-// ANIMASI
+// ANIMASI THREE.JS
 // ======================================
 
 let animationFrameId
@@ -501,6 +595,13 @@ function animate() {
   animationFrameId = requestAnimationFrame(animate)
 
   controls.update()
+
+  const delta = clock.getDelta()
+
+  if (avatarMixer) {
+    avatarMixer.update(delta)
+  }
+
   renderer.render(scene, camera)
 }
 
@@ -514,13 +615,29 @@ resetAudioButtons()
 resizeRenderer()
 animate()
 
-// Kamera dan objek dimuat secara otomatis
+// Kamera dan model dimuat otomatis
 startCamera()
-loadCollectionModel()
+loadModels()
 
 // ======================================
 // MEMBERSIHKAN RESOURCE
 // ======================================
+
+function disposeModel(model) {
+  if (!model) return
+
+  model.traverse(object => {
+    if (!object.isMesh) return
+
+    object.geometry?.dispose()
+
+    if (Array.isArray(object.material)) {
+      object.material.forEach(material => material.dispose())
+    } else {
+      object.material?.dispose()
+    }
+  })
+}
 
 window.addEventListener('pagehide', () => {
   if (cameraStream) {
@@ -529,25 +646,19 @@ window.addEventListener('pagehide', () => {
     })
   }
 
+  if (video) {
+    video.srcObject = null
+  }
+
   window.speechSynthesis?.cancel()
 
   cancelAnimationFrame(animationFrameId)
 
+  avatarMixer?.stopAllAction()
   controls.dispose()
 
-  if (collectionModel) {
-    collectionModel.traverse(object => {
-      if (object.isMesh) {
-        object.geometry.dispose()
-
-        if (Array.isArray(object.material)) {
-          object.material.forEach(material => material.dispose())
-        } else {
-          object.material.dispose()
-        }
-      }
-    })
-  }
+  disposeModel(collectionModel)
+  disposeModel(avatarModel)
 
   renderer.dispose()
 })
