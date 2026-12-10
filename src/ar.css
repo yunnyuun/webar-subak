@@ -1,4 +1,8 @@
 
+/* =====================================
+   GLOBAL
+===================================== */
+
 * {
   box-sizing: border-box;
 }
@@ -15,7 +19,9 @@ body {
   padding-bottom: 30px;
 }
 
-/* HEADER */
+/* =====================================
+   HEADER
+===================================== */
 
 .ar-header {
   position: relative;
@@ -34,6 +40,7 @@ body {
   margin: 0;
   color: #315b3c;
   font-size: 21px;
+  letter-spacing: 1px;
 }
 
 .ar-header-title span {
@@ -54,215 +61,113 @@ body {
   font-weight: 600;
 }
 
-/* AREA AR */
+/* =====================================
+   AR CAMERA
+===================================== */
 
 .ar-view {
   position: relative;
   width: calc(100% - 40px);
   max-width: 1150px;
-  height: 68vh;
-  min-height: 480px;
+  height: 58vh;
+  min-height: 390px;
+  max-height: 650px;
   margin: 0 auto;
   overflow: hidden;
   background: #252b25;
   border-radius: 16px;
   box-shadow: 0 5px 18px rgba(0,0,0,.12);
+  isolation: isolate;
+}
+
+#camera-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 #ar-container {
   position: absolute;
   inset: 0;
   z-index: 1;
+  touch-action: none;
 }
 
 #ar-container canvas {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
 }
 
-/* UI AR */
-
-.ar-ui {
+.camera-message {
   position: absolute;
-  inset: 0;
   z-index: 3;
-  pointer-events: none;
-}
-
-.ar-ui button,
-.ar-ui select {
-  pointer-events: auto;
-}
-
-.surface-guide {
-  position: absolute;
-  top: 34%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  color: white;
-  text-shadow: 0 1px 4px #000;
-  pointer-events: none;
-}
-
-.surface-guide p {
-  margin-top: 14px;
-  font-size: 13px;
-}
-
-.surface-reticle {
-  width: 75px;
-  height: 75px;
-  margin: auto;
-  border: 2px solid rgba(255,255,255,.9);
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.surface-reticle span {
-  width: 12px;
-  height: 12px;
-  background: #fff;
-  border-radius: 50%;
-}
-
-.ar-status {
-  position: absolute;
-  left: 14px;
   top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
   max-width: calc(100% - 28px);
-  padding: 9px 13px;
+  padding: 9px 14px;
   border-radius: 20px;
-  background: rgba(0,0,0,.68);
+  background: rgba(0,0,0,.65);
   color: white;
   font-size: 12px;
+  text-align: center;
 }
+
+/* =====================================
+   AR CONTROL
+===================================== */
 
 .ar-controls {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 160px;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 15px;
   display: flex;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  pointer-events: none;
 }
 
-.ar-controls button,
-.ar-audio-controls button {
-  border: none;
-  border-radius: 8px;
-  padding: 11px 15px;
-  background: #e9eee7;
+.ar-controls button {
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 9px;
+  padding: 11px 16px;
+  background: rgba(247,246,240,.94);
   color: #315b3c;
   font-weight: 600;
   cursor: pointer;
+  pointer-events: auto;
 }
 
-.ar-controls #start-ar {
-  background: #315b3c;
-  color: white;
-}
-
-.ar-controls button:disabled,
-.ar-audio-controls button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-.ar-language {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 105px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  color: white;
-  font-size: 13px;
-}
-
-.ar-language select {
-  max-width: 190px;
-  padding: 9px;
-  border-radius: 7px;
-  border: none;
-  background: white;
-  color: #26352a;
-}
-
-.ar-audio-controls {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  right: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-}
-
-.ar-audio-controls #play-audio {
-  background: #315b3c;
-  color: white;
-}
-
-.audio-secondary {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.audio-secondary button {
-  padding: 8px 11px;
-  font-size: 12px;
-}
-
-#audio-status {
-  margin: 0;
-  color: white;
-  font-size: 11px;
-  text-shadow: 0 1px 3px #000;
-}
-
-/* PANEL GUIDE */
+/* =====================================
+   VIRTUAL GUIDE PANEL
+===================================== */
 
 .guide-panel {
   width: calc(100% - 40px);
   max-width: 1150px;
-  margin: 24px auto;
+  margin: 20px auto;
   padding: 24px;
-  background: white;
+  background: #ffffff;
   border: 1px solid #e9e9e1;
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(0,0,0,.05);
 }
 
-.guide-heading {
+/* TOP PANEL */
+
+.guide-top {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 18px;
-}
-
-.guide-avatar {
-  flex-shrink: 0;
-  width: 85px;
-  height: 85px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: #e9eee7;
-}
-
-.guide-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  gap: 12px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #eeeeea;
 }
 
 .guide-label {
@@ -272,42 +177,193 @@ body {
   letter-spacing: 1px;
 }
 
-.guide-panel h3 {
-  margin: 5px 0 8px;
+.guide-top h3 {
+  margin: 6px 0 0;
   color: #315b3c;
-  font-size: 20px;
+  font-size: 19px;
 }
 
-#guide-description {
+.guide-status {
+  color: #39804c;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* COLLECTION INFORMATION */
+
+.guide-collection {
+  margin-top: 18px;
+  padding: 15px 17px;
+  border-radius: 11px;
+  background: #f7f8f3;
+}
+
+.collection-label {
+  color: #82907e;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: .8px;
+}
+
+.guide-collection h4 {
+  margin: 7px 0;
+  color: #315b3c;
+  font-size: 17px;
+}
+
+.guide-collection p {
   margin: 0;
   color: #626b61;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* AVATAR AND GUIDE INFORMATION */
+
+.guide-content {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 19px;
+  padding: 17px;
+  border: 1px solid #edf0e9;
+  border-radius: 12px;
+}
+
+.guide-avatar {
+  flex-shrink: 0;
+  width: 105px;
+  height: 105px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e9eee7;
+}
+
+.guide-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.guide-info h4 {
+  margin: 0 0 8px;
+  color: #315b3c;
+  font-size: 15px;
+}
+
+.guide-info p {
+  margin: 0;
+  color: #626b61;
+  font-size: 13px;
   line-height: 1.7;
 }
 
-.guide-instruction {
-  margin-top: 22px;
-  padding: 17px;
+/* =====================================
+   LANGUAGE
+===================================== */
+
+.guide-language {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.guide-language label {
+  color: #52634f;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.guide-language select {
+  min-width: 180px;
+  padding: 11px 13px;
+  border: 1px solid #dfe5da;
+  border-radius: 8px;
   background: #f7f8f3;
-  border-radius: 10px;
-  font-size: 14px;
-  line-height: 1.8;
+  color: #26352a;
+  font-size: 13px;
+  outline: none;
 }
 
-.guide-instruction strong {
+/* =====================================
+   AUDIO CONTROL
+===================================== */
+
+.guide-audio {
+  margin-top: 17px;
+  padding-top: 17px;
+  border-top: 1px solid #eeeeea;
+}
+
+.guide-audio button {
+  border: none;
+  border-radius: 8px;
+  padding: 11px 16px;
+  background: #e9eee7;
   color: #315b3c;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .2s ease;
 }
 
-.guide-instruction ol {
-  margin-bottom: 0;
-  padding-left: 20px;
+.guide-audio button:hover:not(:disabled) {
+  filter: brightness(.95);
 }
 
-/* MOBILE */
+.guide-audio .play-button {
+  width: 100%;
+  padding: 13px;
+  background: #315b3c;
+  color: white;
+}
+
+.audio-secondary {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.guide-audio button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+#audio-status {
+  margin: 12px 0 0;
+  color: #778075;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* =====================================
+   INTERACTION HINT
+===================================== */
+
+.interaction-hint {
+  margin: 17px 0 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #f7f8f3;
+  color: #626b61;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =====================================
+   RESPONSIVE MOBILE
+===================================== */
 
 @media (max-width: 600px) {
+
   .ar-header {
-    min-height: 65px;
+    min-height: 68px;
+    padding: 12px 10px;
   }
 
   .ar-header h2 {
@@ -321,51 +377,82 @@ body {
 
   .ar-view {
     width: calc(100% - 20px);
-    height: 70vh;
-    min-height: 470px;
+    height: 48vh;
+    min-height: 320px;
+    max-height: 480px;
     border-radius: 12px;
   }
 
-  .ar-controls {
-    bottom: 175px;
-    gap: 6px;
-  }
-
   .ar-controls button {
-    padding: 10px;
-    font-size: 11px;
-  }
-
-  .ar-language {
-    bottom: 115px;
+    padding: 10px 13px;
     font-size: 12px;
-  }
-
-  .ar-audio-controls {
-    bottom: 12px;
-  }
-
-  .ar-audio-controls button {
-    padding: 9px 11px;
-    font-size: 11px;
   }
 
   .guide-panel {
     width: calc(100% - 20px);
-    margin: 15px auto;
+    margin: 14px auto;
     padding: 17px;
+    border-radius: 13px;
+  }
+
+  .guide-top h3 {
+    font-size: 16px;
+  }
+
+  .guide-status {
+    font-size: 10px;
+  }
+
+  .guide-collection {
+    padding: 13px;
+  }
+
+  .guide-collection h4 {
+    font-size: 15px;
+  }
+
+  .guide-content {
+    gap: 12px;
+    padding: 12px;
   }
 
   .guide-avatar {
-    width: 65px;
-    height: 65px;
+    width: 76px;
+    height: 76px;
+    border-radius: 10px;
   }
 
-  .guide-panel h3 {
-    font-size: 17px;
-  }
-
-  #guide-description {
+  .guide-info h4 {
     font-size: 13px;
+  }
+
+  .guide-info p {
+    font-size: 12px;
+  }
+
+  .guide-language {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .guide-language select {
+    width: 100%;
+  }
+
+  .guide-audio .play-button {
+    font-size: 12px;
+  }
+
+  .audio-secondary {
+    gap: 6px;
+  }
+
+  .audio-secondary button {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+
+  .interaction-hint {
+    font-size: 11px;
   }
 }

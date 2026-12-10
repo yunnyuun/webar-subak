@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -11,111 +10,138 @@
 <body>
   <main class="ar-page">
 
+    <!-- HEADER -->
     <header class="ar-header">
-      <a href="/" class="back-button">← Kembali</a>
+      <a href="/" class="back-button">
+        ← Kembali
+      </a>
 
       <div class="ar-header-title">
         <h2>MUSEUM SUBAK</h2>
-        <span>AR Experience</span>
+        <span>AR Virtual Guide</span>
       </div>
     </header>
 
+    <!-- AREA AR CAMERA -->
     <section class="ar-view">
 
+      <video
+        id="camera-preview"
+        autoplay
+        playsinline
+        muted
+      ></video>
+
+      <!-- Objek 3D ditampilkan di area ini -->
       <div id="ar-container"></div>
 
-      <div class="ar-ui" id="ar-ui">
-
-        <div class="surface-guide" id="surface-guide">
-          <div class="surface-reticle">
-            <span></span>
-          </div>
-          <p id="surface-instruction">
-            Arahkan kamera ke permukaan datar
-          </p>
-        </div>
-
-        <div class="ar-status" id="status">
-          Siap memulai AR
-        </div>
-
-        <div class="ar-controls">
-          <button type="button" id="start-ar">
-            Mulai AR
-          </button>
-
-          <button type="button" id="reset-ar" disabled>
-            Atur Ulang
-          </button>
-
-          <button type="button" id="remove-object" disabled>
-            Hapus Objek
-          </button>
-        </div>
-
-        <div class="ar-language">
-          <label for="guide-language">Bahasa pemandu</label>
-          <select id="guide-language">
-            <option value="id-ID">Bahasa Indonesia</option>
-            <option value="en-US">English</option>
-          </select>
-        </div>
-
-        <div class="ar-audio-controls">
-          <button type="button" id="play-audio" disabled>
-            ▶ Putar Penjelasan
-          </button>
-
-          <div class="audio-secondary">
-            <button type="button" id="pause-audio" disabled>
-              Ⅱ Jeda
-            </button>
-
-            <button type="button" id="resume-audio" disabled>
-              ▶ Lanjutkan
-            </button>
-
-            <button type="button" id="stop-audio" disabled>
-              ■ Berhenti
-            </button>
-          </div>
-
-          <p id="audio-status">Audio belum diputar.</p>
-        </div>
-
+      <div class="camera-message" id="camera-message">
+        Menyiapkan kamera...
       </div>
+
+      <!-- KONTROL OBJEK -->
+      <div class="ar-controls">
+        <button type="button" id="reset-view">
+          ↻ Atur Ulang Tampilan
+        </button>
+      </div>
+
     </section>
 
+    <!-- PANEL VIRTUAL GUIDE -->
     <section class="guide-panel">
-      <div class="guide-heading">
+
+      <div class="guide-top">
+        <div>
+          <span class="guide-label">VIRTUAL GUIDE</span>
+          <h3>Pemandu Virtual Museum Subak</h3>
+        </div>
+
+        <span class="guide-status">
+          ● Siap memandu
+        </span>
+      </div>
+
+      <!-- INFORMASI KOLEKSI -->
+      <div class="guide-collection">
+        <span class="collection-label">KOLEKSI YANG DIPILIH</span>
+
+        <h4 id="guide-collection-name">
+          Alat Pertanian Tradisional
+        </h4>
+
+        <p id="guide-description">
+          Mari mengenal lebih dekat koleksi alat pertanian
+          tradisional masyarakat Bali.
+        </p>
+      </div>
+
+      <!-- AVATAR DAN NARASI -->
+      <div class="guide-content">
+
         <div class="guide-avatar">
           <img
             src="/images/avatar-guide.png"
-            alt="Pemandu virtual Museum Subak"
+            alt="Avatar Pemandu Virtual Museum Subak"
             onerror="this.style.display='none'"
           />
         </div>
 
-        <div>
-          <span class="guide-label">VIRTUAL GUIDE</span>
-          <h3>Pemandu Virtual Museum Subak</h3>
-          <p id="guide-description">
-            Halo! Mari mengenal berbagai koleksi alat
-            pertanian tradisional Bali melalui Augmented Reality.
+        <div class="guide-info">
+          <h4>Pemandu Museum Subak</h4>
+
+          <p>
+            Halo! Saya akan membantu menjelaskan informasi
+            mengenai koleksi yang sedang kamu lihat.
           </p>
         </div>
+
       </div>
 
-      <div class="guide-instruction">
-        <strong>Petunjuk penggunaan</strong>
-        <ol>
-          <li>Tekan tombol Mulai AR.</li>
-          <li>Arahkan kamera ke permukaan datar.</li>
-          <li>Tunggu hingga penanda permukaan muncul.</li>
-          <li>Ketuk layar untuk menempatkan koleksi.</li>
-          <li>Dengarkan penjelasan dari pemandu virtual.</li>
-        </ol>
+      <!-- PILIHAN BAHASA -->
+      <div class="guide-language">
+        <label for="guide-language">
+          Bahasa narasi
+        </label>
+
+        <select id="guide-language">
+          <option value="id-ID">Bahasa Indonesia</option>
+          <option value="en-US">English</option>
+        </select>
       </div>
+
+      <!-- KONTROL AUDIO -->
+      <div class="guide-audio">
+
+        <button type="button" id="play-audio" class="play-button">
+          ▶ Dengarkan Penjelasan
+        </button>
+
+        <div class="audio-secondary">
+          <button type="button" id="pause-audio" disabled>
+            Ⅱ Jeda
+          </button>
+
+          <button type="button" id="resume-audio" disabled>
+            ▶ Lanjutkan
+          </button>
+
+          <button type="button" id="stop-audio" disabled>
+            ■ Berhenti
+          </button>
+        </div>
+
+        <p id="audio-status">
+          Audio belum diputar.
+        </p>
+
+      </div>
+
+      <p class="interaction-hint">
+        Geser layar untuk memutar objek 3D. Gunakan dua jari
+        untuk memperbesar atau memperkecil tampilan objek.
+      </p>
+
     </section>
 
   </main>
